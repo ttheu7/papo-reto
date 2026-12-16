@@ -1,0 +1,510 @@
+---
+// Apresentação do Papo Reto: página de divulgação (o que é, como funciona, atrativos, para quem).
+// Usa o layout imersivo (sem o cabeçalho do jornal nem o rodapé): tem o próprio topo e o próprio fecho.
+// Exceção à regra dos cantos retos: aqui botões, caixas e fios são arredondados (pedido de 16/12/2026),
+// para a página soar como convite, não como a folha do jornal. Cores e fontes são as do site.
+import Base from '../layouts/Base.astro';
+import { portaisAcompanhados } from '../lib/dados';
+import { caminho, REPOSITORIO } from '../lib/formato';
+
+const portais = portaisAcompanhados.length || 20;
+
+// Manchetes reais dos feeds (novembro de 2026), só de exemplo.
+const manchetes: [string, string][] = [
+  ['Rap Dab', 'Jotapê é campeão do Duelo Nacional de MCs 2026'],
+  ['HLTV', 'PGL Major Singapore: times, formato e calendário'],
+  ['Rap Mídia', 'Mano Brown chama fã jovem ao palco no Espraiada Festival'],
+  ['GamesIndustry.biz', 'GTA 6 vende US$ 3,79 bilhões no primeiro dia'],
+  ['VLR.gg', 'Zekken deixa a MIBR e entra no mercado de Valorant'],
+  ['Jornal do Rap', 'GOG recebe título de Cidadão Benemérito de Brasília'],
+];
+
+// Recortes que caem na capa: portal, manchete, onde pousam (x, y em % da cena), altura (z), giro, de onde vêm.
+const recortes = [
+  ['g1', 'Chuva forte deixa alerta em três estados', -4, 6, 60, -6, -10, -14],
+  ['Folha', 'Câmara aprova novo texto da reforma', 58, 0, 110, 5, 64, -18],
+  ['BBC News Brasil', 'O que muda com a nova regra das redes', 60, 44, 70, -4, 70, 30],
+  ['ge', 'Final do Brasileirão ganha data e horário', 6, 66, 130, 7, 2, 80],
+  ['HLTV', 'PGL Major Singapore começa amanhã', 22, 82, 160, -3, 26, 96],
+  ['Tecnoblog', 'Celular dobrável chega ao Brasil', 30, -6, 190, 3, 26, -20],
+] as const;
+
+const icones = {
+  coleta: '<path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/>',
+  agrupa: '<rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><path d="M7 11v4h10v-4M12 15v5"/>',
+  explica: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+  publica: '<path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h8M8 8h4"/>',
+  aluno: '<path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11v5c3 2 7 2 10 0v-5"/>',
+  prof: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  lupa: '<circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/>',
+  controle: '<path d="M6 9h12a3 3 0 013 3v3a2 2 0 01-3.5 1.3L15 14H9l-2.5 2.3A2 2 0 013 15v-3a3 3 0 013-3z"/><path d="M8 11v2M7 12h2"/>',
+};
+
+const passos = [
+  { icone: icones.coleta, dado: String(portais), legenda: 'portais acompanhados', titulo: 'Lê os portais', texto: 'g1, Folha, BBC, UOL, ge, HLTV, portais de rap e outros, pelos feeds públicos de cada um.' },
+  { icone: icones.agrupa, dado: '1', legenda: 'assunto por acontecimento', titulo: 'Junta o mesmo fato', texto: 'Matérias que contam o mesmo acontecimento viram um só assunto, mesmo em inglês e português.' },
+  { icone: icones.explica, dado: '3–4', legenda: 'frases por resumo', titulo: 'Explica em frases curtas', texto: 'Uma IA resume só com o que os portais publicaram, e o site avisa que foi IA.' },
+  { icone: icones.publica, dado: '30', legenda: 'minutos entre edições', titulo: 'Publica a edição', texto: 'O site é atualizado a cada 30 minutos, com o link de todas as matérias originais.' },
+];
+
+const quem = [
+  { icone: icones.aluno, titulo: 'Para quem quer se informar rápido', texto: 'Estudantes de 15 a 24 anos que leem notícia no celular, entre uma aula e outra, e querem entender o assunto antes da conversa ou da prova.' },
+  { icone: icones.prof, titulo: 'Para usar em sala de aula', texto: 'Professores podem abrir um assunto, mostrar como cada portal contou a história e discutir atualidades e leitura crítica com a turma.' },
+  { icone: icones.lupa, titulo: 'Para conferir antes de compartilhar', texto: 'Viu um print no grupo? Em um minuto dá para ver se o fato saiu em vários portais ou só em um, e ler a matéria original.' },
+  { icone: icones.controle, titulo: 'Para quem curte games e rap', texto: 'E-sports, lançamentos, batalhas de rima e shows ganham espaço e explicação, coisa que os grandes portais quase não dão.' },
+];
+
+const numeros = [
+  [String(portais), 'portais do Brasil e do mundo'],
+  ['30 min', 'entre uma edição e outra'],
+  ['48 h', 'de notícias em cada edição'],
+  ['R$ 0', 'para ler, sempre'],
+  ['0', 'anúncios e cadastros'],
+];
+
+const editorias = [['Games', 0], ['Rap', 2], ['Mundo', 4], ['Esportes', 1], ['Pop', 3], ['Ciência', 5]] as const;
+const giro = ['Começa o Major de CS2 em Singapura', 'GTA 6 bate recorde de vendas no 1º dia', 'Jotapê leva o Duelo Nacional de MCs', 'Começa o Major de CS2 em Singapura'];
+---
+<Base titulo="Apresentação | Papo Reto" descricao={`O Papo Reto junta o que ${portais} portais publicaram sobre o mesmo fato e explica em um minuto, de graça, sem anúncio e sem cadastro.`} imersivo>
+  <div class="ap">
+    <header class="topo">
+      <div class="miolo faixa-lateral">
+        <a class="marca" href={caminho()}>Papo Reto</a>
+        <nav aria-label="Seções da apresentação">
+          <a href="#o-que-e">O que é</a>
+          <a href="#como-funciona">Como funciona</a>
+          <a href="#atrativos">Atrativos</a>
+          <a href="#para-quem">Para quem</a>
+        </nav>
+        <a class="botao botao--curto" href={caminho()}>Abrir o site</a>
+      </div>
+    </header>
+
+    <section class="band capa" aria-labelledby="ap-titulo">
+      <div class="miolo">
+        <div>
+          <p class="chapeu">Portal de notícias para jovens</p>
+          <h1 id="ap-titulo">As notícias do dia, <em>explicadas</em> em um minuto.</h1>
+          <p class="linha">O Papo Reto junta o que {portais} portais publicaram sobre o mesmo fato e explica tudo em linguagem simples, com o link de cada matéria.</p>
+          <div class="acoes">
+            <a class="botao" href={caminho()}>Ver as notícias de hoje <span aria-hidden="true">→</span></a>
+            <a class="botao botao--papel" href="#como-funciona">Como funciona</a>
+          </div>
+          <ul class="selos" aria-label="O que o Papo Reto garante">
+            <li>Grátis</li><li>Sem anúncio</li><li>Sem cadastro</li>
+          </ul>
+        </div>
+
+        <div class="cena" id="ap-cena" aria-hidden="true">
+          <div class="palco" id="ap-palco">
+            <div class="jornal">
+              <div class="data"><span>Ano I · Nº 43</span><span>Edição das 9h47</span></div>
+              <div class="nome">Papo Reto</div>
+              <span class="ch">Rap</span>
+              <div class="manchete">Jotapê é campeão do Duelo Nacional de MCs 2026</div>
+              <div class="corpo">
+                <div class="txt">{Array.from({ length: 8 }, () => <i></i>)}</div>
+                <div class="lado">
+                  <svg class="anel" viewBox="0 0 40 40"><g transform="translate(40 0) scale(-1 1) rotate(-90 20 20)"><circle class="trilho-anel" cx="20" cy="20" r="16" stroke-width="4"/><circle class="cheio" cx="20" cy="20" r="16" stroke-width="4" pathLength="100" style="--falta:33"/></g></svg>
+                  <b>Noticiado por 2 de 3 portais de rap</b>
+                </div>
+              </div>
+            </div>
+            <div class="carimbo">
+              <svg viewBox="0 0 200 200"><defs><path id="ap-circ" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"/></defs>
+                <circle cx="100" cy="100" r="94" class="fundo-carimbo" stroke="currentColor" stroke-width="3"/>
+                <circle cx="100" cy="100" r="58" stroke="currentColor" stroke-width="1.5"/>
+                <text class="t-sans" font-size="15" letter-spacing="3" fill="currentColor"><textPath href="#ap-circ">GRÁTIS · SEM ANÚNCIO · SEM CADASTRO ·</textPath></text>
+                <text class="t-serif" x="100" y="96" text-anchor="middle" font-size="19" fill="currentColor">Feito por</text>
+                <text class="t-serif" x="100" y="118" text-anchor="middle" font-size="19" fill="currentColor">estudantes</text>
+              </svg>
+            </div>
+            {recortes.map(([portal, titulo, x, y, z, r, x0, y0], i) => (
+              <div class="recorte" style={`--x:${x}cqw;--y:${y}cqh;--z:${z}px;--r:${r}deg;--x0:${x0}cqw;--y0:${y0}cqh;--d:${i * 1.5}s`}>
+                <small>{portal}</small>{titulo}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="faixa" aria-label="Exemplos de manchetes">
+      <div class="trilho">
+        {[...manchetes, ...manchetes].map(([portal, titulo], i) => <span aria-hidden={i >= manchetes.length ? 'true' : undefined}><small>{portal}</small>{titulo}</span>)}
+      </div>
+    </div>
+
+    <section class="band oque" id="o-que-e" aria-labelledby="oque-titulo">
+      <div class="miolo">
+        <div>
+          <p class="chapeu">O que é</p>
+          <h2 id="oque-titulo">Um jornal que lê os outros por você.</h2>
+        </div>
+        <div>
+          <p class="grande">Todo dia, o mesmo acontecimento sai em dez lugares diferentes, cada um contando um pedaço. O Papo Reto lê todos eles, junta as matérias sobre o mesmo fato e entrega uma explicação curta, no tom de quem conversa com você.</p>
+          <p class="resto">Não é rede social e não é mais um portal: é um ponto de partida. Você entende o assunto em um minuto, vê quem noticiou e escolhe qual matéria original quer ler inteira. O resumo é sempre feito só com o que os portais publicaram, avisa que foi gerado por IA e tem um botão para reportar erro.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="como-funciona" aria-labelledby="como-titulo">
+      <div class="miolo">
+        <div class="rotulo"><h2 class="chapeu" id="como-titulo">Como funciona</h2><span class="chapeu">A cada 30 minutos, sozinho</span></div>
+        <ol class="passos">
+          {passos.map((p) => (
+            <li class="passo">
+              <div class="num"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={p.icone} /></div>
+              <div><span class="dado">{p.dado}</span><span class="chapeu legenda">{p.legenda}</span></div>
+              <h3>{p.titulo}</h3>
+              <p>{p.texto}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="band atrativos" id="atrativos" aria-labelledby="atrativos-titulo">
+      <div class="miolo">
+        <div class="rotulo"><h2 class="chapeu" id="atrativos-titulo">Principais atrativos</h2></div>
+        <div class="grade">
+          <article class="atr">
+            <div class="demo" aria-hidden="true"><p class="mini-resumo"><b>Em 1 minuto</b><span>O Duelo Nacional de MCs 2026 terminou com Jotapê campeão, somando mais um título à carreira.</span> A final reuniu os melhores do país, e o prêmio foi de R$ 50 mil.</p></div>
+            <h3>Explicado em um minuto</h3>
+            <p>Três ou quatro frases, sem juridiquês nem economês. Tudo vem dos títulos e resumos que os portais publicaram, sem inventar nada.</p>
+          </article>
+          <article class="atr">
+            <div class="demo" aria-hidden="true"><div class="mini-lista"><div>Rap Dab <small>Ler</small></div><div>Rap Mídia <small>Ler</small></div><div>Folha <small>Exige assinatura</small></div></div></div>
+            <h3>Quem noticiou</h3>
+            <p>Todas as matérias sobre o fato, com link para cada uma. Quem pede assinatura vem marcado, para você não cair num paywall de surpresa.</p>
+          </article>
+          <article class="atr">
+            <div class="demo" aria-hidden="true"><div class="anel-grande"><svg viewBox="0 0 100 100"><circle class="trilho-anel" cx="50" cy="50" r="44" stroke-width="8"/><circle class="cheio" cx="50" cy="50" r="44" stroke-width="8" pathLength="100" style="--falta:55"/></svg><div class="n">9<small>de {portais}</small></div></div></div>
+            <h3>Medidor de cobertura</h3>
+            <p>Uma roda mostra quantos portais deram o assunto. Roda cheia é sinal de fato confirmado por muita gente; roda vazia pede mais atenção.</p>
+          </article>
+          <article class="atr">
+            <div class="demo" aria-hidden="true"><div class="celular"><div class="rolo">{giro.map((t) => <div class="cartao">{t}</div>)}</div></div></div>
+            <h3>Giro</h3>
+            <p>As manchetes em tela cheia, uma de cada vez, como vídeo curto. Desliza, lê, toca para abrir. E acaba: "Você viu tudo desta edição".</p>
+          </article>
+          <article class="atr">
+            <div class="demo" aria-hidden="true"><div class="editorias">{editorias.map(([nome, d]) => <span style={`--d:${d}s`}>{nome}</span>)}</div></div>
+            <h3>Games e Rap de verdade</h3>
+            <p>E-sports e rap quase nunca chegam aos grandes portais. Aqui eles têm editoria própria, e toda edição sai com pelo menos um de cada explicado em português.</p>
+          </article>
+          <article class="atr">
+            <div class="demo" aria-hidden="true"><div class="tema"><div><b>Papo Reto</b><i></i><i></i></div><div><b>Papo Reto</b><i></i><i></i></div></div></div>
+            <h3>Leve, de dia e de noite</h3>
+            <p>Visual de jornal de papel, modo escuro para ler à noite e página rápida até em internet fraca. Funciona no celular e no computador.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band quem" id="para-quem" aria-labelledby="quem-titulo">
+      <div class="miolo">
+        <div class="rotulo"><h2 class="chapeu" id="quem-titulo">Para que serve, e para quem</h2></div>
+        <div class="grade">
+          {quem.map((q) => (
+            <article>
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={q.icone} />
+              <h3>{q.titulo}</h3>
+              <p>{q.texto}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="band numeros" aria-label="O Papo Reto em números">
+      <div class="miolo grade">
+        {numeros.map(([n, legenda]) => <div class="n"><b>{n}</b><span>{legenda}</span></div>)}
+      </div>
+    </section>
+
+    <section class="band estudantes" aria-labelledby="estudantes-titulo">
+      <div class="miolo">
+        <div class="selo" aria-hidden="true">
+          <svg viewBox="0 0 200 200"><defs><path id="ap-circ2" d="M100,100 m-76,0 a76,76 0 1,1 152,0 a76,76 0 1,1 -152,0"/></defs>
+            <circle cx="100" cy="100" r="96" stroke="currentColor" stroke-width="3"/>
+            <circle cx="100" cy="100" r="60" stroke="currentColor" stroke-width="1.5"/>
+            <text class="t-sans" font-size="14.5" letter-spacing="3" fill="currentColor"><textPath href="#ap-circ2">CIÊNCIA DA COMPUTAÇÃO · UNOESC VIDEIRA ·</textPath></text>
+            <text class="t-gotica" x="100" y="94" text-anchor="middle" font-size="26" fill="currentColor">Papo</text>
+            <text class="t-gotica" x="100" y="122" text-anchor="middle" font-size="26" fill="currentColor">Reto</text>
+          </svg>
+        </div>
+        <div>
+          <p class="chapeu">Feito por estudantes</p>
+          <h2 id="estudantes-titulo">Grátis, sem anúncio e sem nada em troca.</h2>
+          <p class="texto">O Papo Reto é um projeto de estudantes de Ciência da Computação da Unoesc Videira. Não tem anúncio com perfilamento, não pede cadastro e não guarda o que você lê: o público é jovem, e o site segue o ECA Digital e a LGPD. O código é aberto, com licença MIT; as matérias continuam sendo dos portais, e o site só mostra título, resumo próprio e link.</p>
+          <div class="acoes">
+            <a class="botao" href={caminho('como-funciona/')}>Como o site funciona</a>
+            <a class="botao botao--papel" href={REPOSITORIO}>Ver o código</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band fim" aria-labelledby="fim-titulo">
+      <div class="miolo">
+        <h2 id="fim-titulo">Bora ler?</h2>
+        <a class="botao" href={caminho()}>Ver as notícias do dia <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <footer class="band rodape">
+      <div class="miolo">
+        <a class="marca" href={caminho()}>Papo Reto</a>
+        <span>As manchetes desta página são exemplos reais de novembro de 2026.</span>
+      </div>
+    </footer>
+  </div>
+</Base>
+
+<script>
+  // Inclinação da cena 3D com o mouse, só para quem aceita movimento e usa mouse.
+  const cena = document.getElementById('ap-cena');
+  const palco = document.getElementById('ap-palco');
+  if (cena && palco && matchMedia('(prefers-reduced-motion: no-preference) and (pointer: fine)').matches) {
+    cena.parentElement?.addEventListener('pointermove', (e: PointerEvent) => {
+      const b = cena.getBoundingClientRect();
+      const px = (e.clientX - b.left) / b.width - 0.5;
+      const py = (e.clientY - b.top) / b.height - 0.5;
+      palco.style.setProperty('--ry', `${-20 + px * 18}deg`);
+      palco.style.setProperty('--rx', `${14 - py * 14}deg`);
+    });
+  }
+</script>
+
+<style>
+  /* Tokens desta página: os do site, mais a folha clara da cena, a sombra e os raios. */
+  .ap {
+    --folha: #fbf9f4;
+    --sombra: rgba(22, 24, 29, 0.14);
+    --r-s: 10px;
+    --r-m: 18px;
+    --r-l: 28px;
+    --ease: var(--ease-expo);
+    background: var(--papel);
+    color: var(--ink);
+    font: 400 17px/1.55 var(--serif);
+    overflow-x: clip;
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-tema='claro'])) .ap { --folha: #22252b; --sombra: rgba(0, 0, 0, 0.45); }
+  }
+  :global(:root[data-tema='escuro']) .ap { --folha: #22252b; --sombra: rgba(0, 0, 0, 0.45); }
+
+  .ap a:not(.botao) { color: inherit; }
+  .band { padding-block: clamp(40px, 6vw, 96px); }
+  .band, .faixa-lateral { padding-inline: max(5vw, 16px); }
+  .miolo { max-width: 1240px; margin-inline: auto; }
+  .chapeu { font: 600 13px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 700; line-height: 1.05; text-wrap: balance; margin: 0; }
+  h2 { font-size: clamp(32px, 4.4vw, 52px); }
+  h3 { font-size: 22px; line-height: 1.2; }
+  p { margin: 0; }
+  ul, ol { list-style: none; margin: 0; padding: 0; }
+
+  .rotulo { position: relative; border-bottom: 1px solid var(--fio-claro); padding-block: 15px 12px; margin-bottom: clamp(24px, 3vw, 40px); display: flex; justify-content: space-between; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+  .rotulo::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; border-radius: 3px; background: var(--ink); }
+  .rotulo .chapeu { margin: 0; }
+  .rotulo h2.chapeu { color: var(--ink); line-height: 1; }
+
+  .botao { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 24px; border-radius: 999px; background: var(--ink); color: var(--on-ink); text-decoration: none; font: 600 14px/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; border: 2px solid var(--ink); transition: transform var(--t-hover) var(--ease); }
+  .botao:hover { transform: translateY(-2px); }
+  .botao--papel { background: transparent; color: var(--ink); }
+  .botao--curto { min-height: 44px; padding: 0 18px; font-size: 12px; }
+  .ap :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: var(--r-s); }
+
+  /* Topo */
+  .topo { position: sticky; top: 0; z-index: 20; background: var(--papel); border-bottom: 1px solid var(--fio-claro); }
+  .topo .miolo { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
+  .marca { font: 400 30px/1 var(--gotica); text-decoration: none; }
+  .topo nav { display: flex; gap: 22px; font: 600 13px/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; }
+  .topo nav a { text-decoration: none; padding-block: 14px; }
+  .topo nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
+  @media (max-width: 900px) { .topo nav { display: none; } }
+
+  /* Capa */
+  .capa { overflow-x: clip; }
+  .capa .miolo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
+  .capa h1 { font-size: clamp(40px, 5.6vw, 72px); letter-spacing: -0.01em; }
+  .capa h1 em { font-style: italic; font-weight: 400; }
+  .linha { font-size: clamp(18px, 1.6vw, 21px); color: var(--muted); max-width: 34ch; margin-top: 22px; }
+  .acoes { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
+  .selos { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 28px; font: 600 13px/1.3 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; }
+  .selos li { display: inline-flex; gap: 8px; align-items: center; }
+  .selos li::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+  @media (max-width: 860px) { .capa .miolo { grid-template-columns: minmax(0, 1fr); } }
+
+  .cena { position: relative; aspect-ratio: 1 / 1; max-height: 640px; width: 100%; perspective: 1300px; perspective-origin: 50% 40%; container-type: size; }
+  .palco { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(var(--rx, 14deg)) rotateY(var(--ry, -20deg)); transition: transform 0.6s var(--ease); }
+  .jornal { position: absolute; left: 18%; top: 12%; width: 64%; height: 76%; background: var(--folha); box-shadow: 0 30px 60px -20px var(--sombra); border-radius: var(--r-m); padding: 5% 6%; display: flex; flex-direction: column; gap: 3%; transform-style: preserve-3d; }
+  .jornal .nome { font: 400 clamp(26px, 4.4vw, 44px)/1 var(--gotica); text-align: center; border-block: 1px solid var(--ink); padding-block: 3%; }
+  .jornal .data { display: flex; justify-content: space-between; font: 600 clamp(7px, 0.8vw, 10px)/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); border-bottom: 3px solid var(--ink); padding-bottom: 3%; }
+  .jornal .ch { font: 600 clamp(7px, 0.8vw, 10px)/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .jornal .manchete { font: 700 clamp(15px, 2.2vw, 26px)/1.08 var(--serif); }
+  .jornal .corpo { display: grid; grid-template-columns: 1.4fr 1fr; gap: 6%; flex: 1; }
+  .jornal .txt { display: flex; flex-direction: column; gap: 6px; }
+  .jornal .txt i { display: block; height: 5px; border-radius: 5px; background: var(--fio-claro); }
+  .jornal .txt i:nth-child(3n) { width: 78%; }
+  .jornal .lado { border-left: 1px solid var(--fio-claro); padding-left: 8%; display: flex; flex-direction: column; gap: 8px; }
+  .jornal .lado b { font: 600 clamp(8px, 1vw, 12px)/1.2 var(--serif); }
+  .jornal .anel { width: clamp(34px, 5vw, 56px); height: auto; }
+  .carimbo { position: absolute; right: -2%; bottom: 6%; width: 30%; aspect-ratio: 1; transform: translateZ(90px) rotate(-14deg); color: var(--ink); }
+  .carimbo svg, .selo svg { width: 100%; height: 100%; overflow: visible; fill: none; }
+  .fundo-carimbo { fill: var(--folha); }
+  .t-sans { font-family: var(--sans); font-weight: 600; }
+  .t-serif { font-family: var(--serif); font-weight: 700; }
+  .t-gotica { font-family: var(--gotica); }
+
+  .recorte { position: absolute; left: 0; top: 0; width: 38%; padding: 2.4% 3%; background: var(--folha); box-shadow: 0 18px 30px -14px var(--sombra); border-radius: var(--r-s); border-top: 3px solid var(--ink); font: 600 clamp(9px, 1.05vw, 13px)/1.25 var(--serif); opacity: 0; transform-style: preserve-3d; }
+  .recorte small { display: block; font: 600 clamp(7px, 0.75vw, 10px)/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+
+  circle { fill: none; }
+  .trilho-anel { stroke: var(--fio-claro); }
+  .cheio { stroke: var(--ink); stroke-dasharray: 100; stroke-dashoffset: var(--falta); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .recorte { animation: voar 9s var(--ease) infinite; animation-delay: var(--d); }
+    .jornal { animation: pousar 1.2s var(--ease) both; }
+    .carimbo { animation: carimbar 1s 0.9s var(--ease) both; }
+    .anel .cheio { animation: encher 1.6s 0.6s var(--ease) both; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .recorte { opacity: 1; transform: translate3d(var(--x), var(--y), var(--z)) rotate(var(--r)); }
+  }
+  @keyframes voar {
+    0% { opacity: 0; transform: translate3d(var(--x0), var(--y0), calc(var(--z) + 420px)) rotate(calc(var(--r) * 3)); }
+    12% { opacity: 1; }
+    38% { opacity: 1; transform: translate3d(var(--x), var(--y), var(--z)) rotate(var(--r)); }
+    70% { opacity: 1; transform: translate3d(var(--x), var(--y), var(--z)) rotate(var(--r)); }
+    92%, 100% { opacity: 0; transform: translate3d(31cqw, 38cqh, 20px) rotate(0deg) scale(0.4); }
+  }
+  @keyframes pousar { from { transform: translateZ(-300px) rotateX(30deg); opacity: 0; } }
+  @keyframes carimbar { from { transform: translateZ(260px) rotate(-40deg) scale(1.6); opacity: 0; } }
+  @keyframes encher { from { stroke-dashoffset: 100; } }
+
+  /* Faixa de manchetes */
+  .faixa { margin-inline: max(5vw, 16px); border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; background: var(--papel-2); }
+  .trilho { display: flex; gap: 48px; width: max-content; padding-block: 14px; font: 600 15px/1.2 var(--serif); white-space: nowrap; }
+  .trilho span { display: inline-flex; gap: 12px; align-items: baseline; }
+  .trilho small { font: 600 11px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  @media (prefers-reduced-motion: no-preference) { .trilho { animation: correr 60s linear infinite; } }
+  @keyframes correr { to { transform: translateX(-50%); } }
+
+  /* O que é */
+  .oque .miolo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: clamp(24px, 5vw, 80px); }
+  .grande { font-size: clamp(22px, 2.4vw, 30px); line-height: 1.35; }
+  .grande::first-letter { font: 400 3.4em/0.8 var(--gotica); float: left; margin: 6px 10px 0 0; }
+  .resto { margin-top: 20px; color: var(--muted); max-width: 62ch; }
+  @media (max-width: 820px) { .oque .miolo { grid-template-columns: minmax(0, 1fr); } }
+
+  /* Como funciona */
+  .passos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: relative; }
+  .passos::before { content: ''; position: absolute; left: 0; right: 0; top: 34px; height: 2px; border-radius: 2px; background: var(--fio-claro); }
+  .passos::after { content: ''; position: absolute; left: 0; top: 33px; height: 4px; width: 0; border-radius: 4px; background: var(--ink); }
+  @media (prefers-reduced-motion: no-preference) { .passos::after { animation: correrfio 6s var(--ease) infinite; } }
+  @keyframes correrfio { 0% { width: 0; } 70%, 100% { width: 100%; } }
+  .passo { padding-right: 24px; position: relative; }
+  .num { width: 70px; height: 70px; border-radius: 50%; background: var(--papel); border: 2px solid var(--ink); display: grid; place-items: center; position: relative; z-index: 1; margin-bottom: 20px; }
+  .num svg { width: 32px; height: 32px; fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .passo h3 { margin-bottom: 8px; }
+  .passo p { color: var(--muted); font-size: 16px; }
+  .dado { display: block; font: 700 clamp(30px, 3vw, 40px)/1 var(--serif); margin-bottom: 6px; }
+  .legenda { display: block; margin: 0 0 10px; }
+  @media (max-width: 820px) {
+    .passos { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+    .passos::before, .passos::after { display: none; }
+    .passo { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 0 20px; }
+    .num { margin: 0; grid-row: span 3; }
+  }
+
+  /* Atrativos */
+  .atrativos { padding-top: 0; }
+  .atrativos .grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--fio-claro); }
+  .atr { padding: 28px 28px 32px 0; border-bottom: 1px solid var(--fio-claro); display: flex; flex-direction: column; gap: 12px; }
+  .atr + .atr { padding-left: 28px; border-left: 1px solid var(--fio-claro); }
+  .atr:nth-child(3n + 1) { padding-left: 0; border-left: 0; }
+  .atr p { color: var(--muted); font-size: 16px; }
+  .demo { height: 150px; display: grid; place-items: center; background: var(--papel-2); border-radius: var(--r-m); margin-bottom: 6px; position: relative; overflow: hidden; }
+  @media (max-width: 900px) {
+    .atrativos .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .atr:nth-child(3n + 1) { padding-left: 28px; border-left: 1px solid var(--fio-claro); }
+    .atr:nth-child(2n + 1) { padding-left: 0; border-left: 0; }
+  }
+  @media (max-width: 600px) {
+    .atrativos .grade { grid-template-columns: minmax(0, 1fr); }
+    .atr, .atr + .atr { padding-left: 0; padding-right: 0; border-left: 0; }
+  }
+  .mini-resumo { width: 78%; font: 400 13px/1.45 var(--serif); }
+  .mini-resumo b { display: inline-block; font: 600 10px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; border: 1.5px solid var(--ink); border-radius: 999px; padding: 4px 8px; transform: rotate(-4deg); margin-right: 6px; }
+  .mini-resumo span { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; }
+  @media (prefers-reduced-motion: no-preference) { .mini-resumo span { animation: sublinhar 4s var(--ease) infinite; } }
+  @keyframes sublinhar { 0% { text-decoration-color: transparent; } 40%, 100% { text-decoration-color: var(--ink); } }
+  .mini-lista { width: 80%; font: 600 13px/1.2 var(--serif); display: flex; flex-direction: column; }
+  .mini-lista div { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--fio-claro); }
+  .mini-lista small { font: 600 10px/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .anel-grande { width: 104px; height: 104px; position: relative; }
+  .anel-grande svg { width: 100%; height: 100%; transform: scaleX(-1) rotate(-90deg); }
+  .anel-grande .n { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font: 700 30px/1 var(--serif); }
+  .anel-grande .n small { font: 600 10px/1.2 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  @media (prefers-reduced-motion: no-preference) { .anel-grande .cheio { animation: pulso 5s var(--ease) infinite; } }
+  @keyframes pulso { 0% { stroke-dashoffset: 100; } 40%, 100% { stroke-dashoffset: var(--falta); } }
+  .celular { width: 76px; height: 128px; border: 3px solid var(--ink); border-radius: 18px; overflow: hidden; background: var(--papel); }
+  .cartao { height: 122px; padding: 12px 8px; display: flex; flex-direction: column; justify-content: flex-end; border-top: 3px solid var(--ink); background: var(--papel-2); font: 700 11px/1.15 var(--serif); }
+  .cartao:nth-child(2n) { background: var(--ink); color: var(--on-ink); }
+  @media (prefers-reduced-motion: no-preference) { .rolo { animation: deslizar 8s var(--ease) infinite; } }
+  @keyframes deslizar { 0%, 20% { transform: translateY(0); } 25%, 45% { transform: translateY(-122px); } 50%, 70% { transform: translateY(-244px); } 75%, 100% { transform: translateY(-366px); } }
+  .editorias { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; padding: 0 10px; }
+  .editorias span { font: 600 12px/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; border: 1.5px solid var(--ink); border-radius: 999px; padding: 9px 14px; }
+  @media (prefers-reduced-motion: no-preference) { .editorias span { animation: acender 6s var(--ease) infinite; animation-delay: var(--d); } }
+  @keyframes acender { 0%, 6% { background: transparent; color: var(--ink); } 10%, 30% { background: var(--ink); color: var(--on-ink); } 34%, 100% { background: transparent; color: var(--ink); } }
+  .tema { display: flex; width: 70%; height: 96px; border-radius: var(--r-m); overflow: hidden; }
+  .tema div { flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+  .tema div:first-child { background: #f5f2ea; color: #16181d; }
+  .tema div:last-child { background: #15171b; color: #ece7dc; }
+  .tema b { font: 400 18px/1 var(--gotica); }
+  .tema i { display: block; height: 4px; border-radius: 4px; background: currentColor; opacity: 0.25; }
+
+  /* Para quem */
+  .quem { padding-top: 0; }
+  .quem .grade { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); }
+  .quem article { position: relative; padding-top: 21px; }
+  .quem article::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; border-radius: 3px; background: var(--ink); }
+  .ic { width: 44px; height: 44px; margin-bottom: 14px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .quem p { color: var(--muted); font-size: 16px; margin-top: 8px; }
+  @media (max-width: 900px) { .quem .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .quem .grade { grid-template-columns: minmax(0, 1fr); } }
+
+  /* Números */
+  .numeros { padding-block: 0; }
+  .numeros .grade { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--ink); color: var(--on-ink); border-radius: var(--r-l); padding: clamp(28px, 4vw, 56px); }
+  .numeros .n { padding: 8px 20px; border-left: 1px solid color-mix(in srgb, var(--on-ink) 30%, transparent); }
+  .numeros .n:first-child { border-left: 0; padding-left: 0; }
+  .numeros b { display: block; font: 700 clamp(30px, 3.3vw, 52px)/1 var(--serif); white-space: nowrap; }
+  .numeros span { display: block; font: 600 13px/1.35 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 10px; opacity: 0.8; }
+  @media (max-width: 860px) {
+    .numeros .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 0; }
+    .numeros .n:nth-child(odd) { border-left: 0; padding-left: 0; }
+  }
+
+  /* Feito por estudantes */
+  .estudantes .miolo { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+  .selo { width: clamp(180px, 22vw, 260px); aspect-ratio: 1; color: var(--ink); }
+  @media (prefers-reduced-motion: no-preference) { .selo svg { animation: rodar 40s linear infinite; } }
+  @keyframes rodar { to { transform: rotate(360deg); } }
+  .texto { color: var(--muted); max-width: 60ch; margin-top: 16px; }
+  @media (max-width: 700px) { .estudantes .miolo { grid-template-columns: minmax(0, 1fr); justify-items: start; } }
+
+  /* Fecho e rodapé */
+  .fim { padding-top: 0; }
+  .fim .miolo { position: relative; padding-top: clamp(40px, 6vw, 96px); display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .fim .miolo::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; border-radius: 3px; background: var(--ink); }
+  .fim h2 { font-size: clamp(40px, 6vw, 80px); }
+  .rodape { padding-block: 28px; border-top: 1px solid var(--fio-claro); font: 400 14px/1.5 var(--sans); color: var(--muted); }
+  .rodape .miolo { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .rodape .marca { font-size: 24px; color: var(--ink); }
+</style>

@@ -40,6 +40,7 @@ No ar em **https://ttheu7.github.io/papo-reto/** (versão beta, congelada). Este
 - ✅ Lista de últimas notícias com filtro por editoria (`?editoria=mundo`), 16 por vez
 - ✅ Páginas por editoria: Brasil, Mundo, Política, Economia, Tecnologia, Ciência, Educação, Pop, Esportes e, na 1.0, Games (jogos e e-sports) e Rap (rap e hip-hop, inclusive batalhas de rima)
 - ✅ Página "Como funciona", explicando de onde vêm as notícias e onde entra a IA
+- ✅ Página de apresentação (`/apresentacao/`), animada e com uma cena em 3D: o que é o Papo Reto, como funciona, os atrativos e para quem serve, para divulgar o projeto
 - ✅ Botão para reportar erro em um resumo (na beta, abre uma issue no GitHub)
 - ✅ Modo escuro, que segue o aparelho ou o botão no topo
 - ✅ Funciona sem JavaScript, no celular e com leitor de tela
